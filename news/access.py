@@ -5,12 +5,13 @@ on who may see or change what. Every view and endpoint calls these
 functions on the server, so hiding a button is never the only protection.
 
 Roles:
-* Reader     - views approved content, subscribes.
+
+* Reader - views approved content, subscribes.
 * Journalist - writes articles and newsletters, edits only their own.
-* Editor     - reviews, approves, edits and deletes articles that are
-               independent or belong to a publication they edit for.
-* Publisher  - creates and manages publications and chooses the editors
-               and journalists who work for them.
+* Editor - reviews, approves, edits and deletes articles that are
+  independent or belong to a publication they edit for.
+* Publisher - creates and manages publications and chooses the editors
+  and journalists who work for them.
 """
 
 from django.db.models import Q

@@ -44,21 +44,26 @@ class CustomUser(AbstractUser):
     # Convenience role checks used throughout views and permissions.
     @property
     def is_reader(self):
+        """Return True if the user has the Reader role."""
         return self.role == Role.READER
 
     @property
     def is_editor(self):
+        """Return True if the user has the Editor role."""
         return self.role == Role.EDITOR
 
     @property
     def is_journalist(self):
+        """Return True if the user has the Journalist role."""
         return self.role == Role.JOURNALIST
 
     @property
     def is_publisher(self):
+        """Return True if the user has the Publisher role."""
         return self.role == Role.PUBLISHER
 
     def save(self, *args, **kwargs):
+        """Save the user, then sync groups and role-specific data."""
         super().save(*args, **kwargs)
         self.sync_role_data()
 

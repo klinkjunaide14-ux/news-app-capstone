@@ -35,6 +35,7 @@ def role_required(*roles):
 # Accounts
 # --------------------------------------------------------------------------
 def signup(request):
+    """Register a new reader account and log the user in."""
     if request.user.is_authenticated:
         return redirect("home")
     form = SignUpForm(request.POST or None)
@@ -58,6 +59,7 @@ def home(request):
 
 
 def article_detail(request, pk):
+    """Show one article if the current user may view it."""
     article = get_object_or_404(access.visible_articles(request.user), pk=pk)
     context = {
         "article": article,
@@ -106,6 +108,7 @@ def remove_article_from_newsletter(request, pk, article_pk):
 
 @role_required(Role.JOURNALIST)
 def article_create(request):
+    """Let a journalist write an article for editor review."""
     form = ArticleForm(request.POST or None, author=request.user)
     if request.method == "POST" and form.is_valid():
         article = form.save()
@@ -117,6 +120,7 @@ def article_create(request):
 
 @login_required
 def article_update(request, pk):
+    """Edit an article; allowed for its author or an editor."""
     article = get_object_or_404(Article, pk=pk)
     if not access.can_edit_article(request.user, article):
         raise PermissionDenied
@@ -133,6 +137,7 @@ def article_update(request, pk):
 
 @login_required
 def article_delete(request, pk):
+    """Confirm and delete an article the user may edit."""
     article = get_object_or_404(Article, pk=pk)
     if not access.can_edit_article(request.user, article):
         raise PermissionDenied
@@ -145,6 +150,7 @@ def article_delete(request, pk):
 
 @role_required(Role.JOURNALIST)
 def my_articles(request):
+    """List the logged-in journalist's own articles."""
     articles = request.user.articles.select_related("publisher")
     return render(request, "news/my_articles.html", {"articles": articles})
 
@@ -182,6 +188,7 @@ def approve_article(request, pk):
 # Newsletters
 # --------------------------------------------------------------------------
 def newsletter_list(request):
+    """List newsletters visible to the current user."""
     editable = set(access.editable_newsletters(request.user)
                    .values_list("pk", flat=True))
     context = {
@@ -193,6 +200,7 @@ def newsletter_list(request):
 
 
 def newsletter_detail(request, pk):
+    """Show a newsletter and the articles it contains."""
     newsletter = get_object_or_404(access.newsletter_queryset(), pk=pk)
     context = {
         "newsletter": newsletter,
@@ -246,11 +254,13 @@ def newsletter_delete(request, pk):
 # Publishers, journalists and subscriptions
 # --------------------------------------------------------------------------
 def publisher_list(request):
+    """List all publishers."""
     return render(request, "news/publisher_list.html",
                   {"publishers": Publisher.objects.all()})
 
 
 def publisher_detail(request, pk):
+    """Show a publisher with its staff and approved articles."""
     publisher = get_object_or_404(Publisher, pk=pk)
     user = request.user
     can_manage = access.can_manage_publisher(user, publisher)
@@ -305,6 +315,7 @@ def publisher_manage(request, pk):
 
 
 def journalist_detail(request, pk):
+    """Show a journalist's profile and approved articles."""
     journalist = get_object_or_404(CustomUser, pk=pk, role=Role.JOURNALIST)
     user = request.user
     context = {
