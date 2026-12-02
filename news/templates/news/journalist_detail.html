@@ -1,0 +1,22 @@
+{% extends "news/base.html" %}
+{% block title %}{{ journalist.username }}{% endblock %}
+{% block content %}
+<h1>{{ journalist.get_full_name|default:journalist.username }}</h1>
+<p class="meta">Journalist{% for publisher in journalist.writing_publishers.all %}{% if forloop.first %} for {% endif %}<a href="{% url 'publisher_detail' publisher.pk %}">{{ publisher.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% if user.is_reader %}
+  <form method="post" action="{% url 'toggle_journalist_subscription' journalist.pk %}" class="inline">
+    {% csrf_token %}
+    <button type="submit" class="{% if is_subscribed %}secondary{% endif %}">{% if is_subscribed %}Unsubscribe{% else %}Subscribe{% endif %}</button>
+  </form>
+{% endif %}
+<h2>Articles</h2>
+{% include "news/_article_list.html" %}
+<h2>Newsletters</h2>
+<ul>
+{% for newsletter in newsletters %}
+  <li><a href="{% url 'newsletter_detail' newsletter.pk %}">{{ newsletter.title }}</a></li>
+{% empty %}
+  <li class="empty">No newsletters yet.</li>
+{% endfor %}
+</ul>
+{% endblock %}

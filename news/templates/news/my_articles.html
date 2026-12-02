@@ -1,0 +1,8 @@
+{% extends "news/base.html" %}
+{% block title %}My articles{% endblock %}
+{% block content %}
+<h1>My articles</h1>
+<p><a class="button" href="{% url 'article_create' %}">Write an article</a>
+   <a class="button secondary" href="{% url 'newsletter_create' %}">Create a newsletter</a></p>
+{% include "news/_article_list.html" with empty_text="You haven't written anything yet." %}
+{% endblock %}

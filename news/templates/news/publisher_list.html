@@ -1,0 +1,14 @@
+{% extends "news/base.html" %}
+{% block title %}Publishers{% endblock %}
+{% block content %}
+<h1>Publishers</h1>
+{% if user.is_publisher %}<p><a class="button" href="{% url 'publisher_create' %}">Create a publication</a></p>{% endif %}
+{% for publisher in publishers %}
+  <article class="card">
+    <h2><a href="{% url 'publisher_detail' publisher.pk %}">{{ publisher.name }}</a></h2>
+    <p>{{ publisher.description|truncatewords:30 }}</p>
+  </article>
+{% empty %}
+  <p class="empty">No publishers yet. Admins can add them at <a href="/admin/">/admin/</a>.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% for article in articles %}
+  <article class="card">
+    <h2><a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a></h2>
+    <p class="meta">
+      {% if article.author %}<a href="{% url 'journalist_detail' article.author.pk %}">{{ article.author.username }}</a>{% else %}Unknown author{% endif %}
+      ·
+      {% if article.publisher %}<a href="{% url 'publisher_detail' article.publisher.pk %}">{{ article.publisher.name }}</a>{% else %}Independent{% endif %}
+      · {{ article.created_at|date:"j M Y" }}
+      {% if not article.approved %}<span class="badge">Pending</span>{% endif %}
+    </p>
+    <p>{{ article.content|truncatewords:40 }}</p>
+  </article>
+{% empty %}
+  <p class="empty">{{ empty_text|default:"No articles yet." }}</p>
+{% endfor %}

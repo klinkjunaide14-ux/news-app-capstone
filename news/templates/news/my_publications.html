@@ -1,0 +1,19 @@
+{% extends "news/base.html" %}
+{% block title %}My publications{% endblock %}
+{% block content %}
+<h1>My publications</h1>
+<p class="lede">Choose the editors who review your publication's articles and the journalists who write for it.</p>
+<p><a class="button" href="{% url 'publisher_create' %}">Create a publication</a></p>
+{% for publisher in publications %}
+  <article class="card">
+    <h2><a href="{% url 'publisher_detail' publisher.pk %}">{{ publisher.name }}</a></h2>
+    <p class="meta">
+      Editors: {% for editor in publisher.editors.all %}{{ editor.username }}{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}<br>
+      Journalists: {% for journalist in publisher.journalists.all %}{{ journalist.username }}{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}
+    </p>
+    <a class="button secondary small" href="{% url 'publisher_manage' publisher.pk %}">Manage</a>
+  </article>
+{% empty %}
+  <p class="empty">You don't run any publications yet.</p>
+{% endfor %}
+{% endblock %}

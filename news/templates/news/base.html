@@ -1,0 +1,44 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}The Daily Desk{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'news/css/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="{% url 'home' %}">The Daily Desk</a>
+    <nav>
+      <a href="{% url 'home' %}">Articles</a>
+      <a href="{% url 'newsletter_list' %}">Newsletters</a>
+      <a href="{% url 'publisher_list' %}">Publishers</a>
+      {% if user.is_authenticated %}
+        {% if user.is_reader %}<a href="{% url 'my_feed' %}">My feed</a>{% endif %}
+        {% if user.is_journalist %}
+          <a href="{% url 'my_articles' %}">My articles</a>
+          <a href="{% url 'article_create' %}">Write</a>
+        {% endif %}
+        {% if user.is_editor %}<a href="{% url 'pending_articles' %}">Review queue</a>{% endif %}
+        {% if user.is_publisher %}<a href="{% url 'my_publications' %}">My publications</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button class="link-button" type="submit">Log out ({{ user.username }}, {{ user.get_role_display }})</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a class="button small" href="{% url 'signup' %}">Sign up</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  {% for message in messages %}
+    <p class="message {{ message.tags }}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

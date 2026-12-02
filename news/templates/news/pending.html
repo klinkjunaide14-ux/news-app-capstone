@@ -1,0 +1,22 @@
+{% extends "news/base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+<p class="lede">Approving an article emails it to subscribers and logs it to <code>/api/approved/</code>.</p>
+{% for article in articles %}
+  <article class="card">
+    <h2><a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a></h2>
+    <p class="meta">{{ article.author.username|default:"Unknown author" }} · {{ article.publisher.name|default:"Independent" }} · {{ article.created_at|date:"j M Y" }}</p>
+    <p>{{ article.content|truncatewords:40 }}</p>
+    <div class="actions">
+      <form method="post" action="{% url 'approve_article' article.pk %}" class="inline">
+        {% csrf_token %}<button type="submit">Approve</button>
+      </form>
+      <a class="button secondary" href="{% url 'article_update' article.pk %}">Edit</a>
+      <a class="button danger" href="{% url 'article_delete' article.pk %}">Delete</a>
+    </div>
+  </article>
+{% empty %}
+  <p class="empty">Nothing waiting for review.</p>
+{% endfor %}
+{% endblock %}

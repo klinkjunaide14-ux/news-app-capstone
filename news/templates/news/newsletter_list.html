@@ -1,0 +1,22 @@
+{% extends "news/base.html" %}
+{% block title %}Newsletters{% endblock %}
+{% block content %}
+<h1>Newsletters</h1>
+<p class="lede">Curated collections of approved articles.</p>
+{% if can_create %}<p><a class="button" href="{% url 'newsletter_create' %}">Create a newsletter</a></p>{% endif %}
+{% for newsletter in newsletters %}
+  <article class="card">
+    <h2><a href="{% url 'newsletter_detail' newsletter.pk %}">{{ newsletter.title }}</a></h2>
+    <p class="meta">{{ newsletter.author.username|default:"Unknown author" }} · {{ newsletter.created_at|date:"j M Y" }} · {{ newsletter.articles.count }} article{{ newsletter.articles.count|pluralize }}</p>
+    <p>{{ newsletter.description|truncatewords:30 }}</p>
+    {% if newsletter.pk in editable_ids %}
+      <div class="actions">
+        <a class="button secondary small" href="{% url 'newsletter_update' newsletter.pk %}">Edit and choose articles</a>
+        <a class="button danger small" href="{% url 'newsletter_delete' newsletter.pk %}">Delete</a>
+      </div>
+    {% endif %}
+  </article>
+{% empty %}
+  <p class="empty">No newsletters yet.</p>
+{% endfor %}
+{% endblock %}

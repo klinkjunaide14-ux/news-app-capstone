@@ -1,0 +1,33 @@
+{% extends "news/base.html" %}
+{% block title %}{{ newsletter.title }}{% endblock %}
+{% block content %}
+<h1>{{ newsletter.title }}</h1>
+<p class="meta">Curated by {{ newsletter.author.username|default:"Unknown author" }} · {{ newsletter.created_at|date:"j M Y" }} · {{ articles|length }} article{{ articles|length|pluralize }}</p>
+<p class="lede">{{ newsletter.description }}</p>
+{% if can_edit %}
+<div class="actions">
+  <a class="button secondary" href="{% url 'newsletter_update' newsletter.pk %}">Edit and choose articles</a>
+  <a class="button danger" href="{% url 'newsletter_delete' newsletter.pk %}">Delete</a>
+</div>
+{% endif %}
+
+<h2>Articles in this newsletter</h2>
+{% for article in articles %}
+  <article class="card">
+    <h2><a href="{% url 'article_detail' article.pk %}">{{ article.title }}</a></h2>
+    <p class="meta">
+      {{ article.author.username|default:"Unknown author" }} ·
+      {% if article.publisher %}{{ article.publisher.name }}{% else %}Independent{% endif %} ·
+      {{ article.created_at|date:"j M Y" }}
+    </p>
+    <p>{{ article.content|truncatewords:40 }}</p>
+    {% if can_edit %}
+      <form method="post" action="{% url 'remove_article_from_newsletter' newsletter.pk article.pk %}" class="inline">
+        {% csrf_token %}<button class="secondary small" type="submit">Remove from newsletter</button>
+      </form>
+    {% endif %}
+  </article>
+{% empty %}
+  <p class="empty">No articles yet.{% if can_edit %} Use "Edit and choose articles", or "Add to newsletter" on any approved article.{% endif %}</p>
+{% endfor %}
+{% endblock %}

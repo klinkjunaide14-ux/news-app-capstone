@@ -1,0 +1,26 @@
+{% extends "news/base.html" %}
+{% block title %}{{ publisher.name }}{% endblock %}
+{% block content %}
+<h1>{{ publisher.name }}</h1>
+<p class="lede">{{ publisher.description }}</p>
+{% if user.is_reader %}
+  <form method="post" action="{% url 'toggle_publisher_subscription' publisher.pk %}" class="inline">
+    {% csrf_token %}
+    <button type="submit" class="{% if is_subscribed %}secondary{% endif %}">{% if is_subscribed %}Unsubscribe{% else %}Subscribe{% endif %}</button>
+  </form>
+{% endif %}
+{% if can_manage %}
+  <a class="button secondary" href="{% url 'publisher_manage' publisher.pk %}">Manage publication and staff</a>
+{% endif %}
+<p class="meta">
+  {% if publisher.owner %}Publisher: {{ publisher.owner.username }}<br>{% endif %}
+  Editors: {% for editor in publisher.editors.all %}{{ editor.username }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}<br>
+  Journalists: {% for journalist in publisher.journalists.all %}<a href="{% url 'journalist_detail' journalist.pk %}">{{ journalist.username }}</a>{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}
+</p>
+{% if can_manage %}
+<h2>Awaiting editor review</h2>
+{% include "news/_article_list.html" with articles=pending empty_text="No articles are waiting for review." %}
+{% endif %}
+<h2>Articles</h2>
+{% include "news/_article_list.html" %}
+{% endblock %}

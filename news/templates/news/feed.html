@@ -1,0 +1,7 @@
+{% extends "news/base.html" %}
+{% block title %}My feed{% endblock %}
+{% block content %}
+<h1>My feed</h1>
+<p class="lede">Approved articles from the publishers and journalists you follow.</p>
+{% include "news/_article_list.html" with empty_text="Nothing here yet. Subscribe to a publisher or journalist to fill your feed." %}
+{% endblock %}

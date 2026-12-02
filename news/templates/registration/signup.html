@@ -1,0 +1,11 @@
+{% extends "news/base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<form method="post" class="form">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Sign up</button>
+</form>
+<p>Readers follow publishers and journalists. Journalists write articles and newsletters. Editors review and approve articles. Publishers run publications and choose their editors and journalists.</p>
+{% endblock %}
