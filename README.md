@@ -50,13 +50,14 @@ news_app/
     └── tests/                test_api.py, test_approval.py, test_models_and_views.py
 ```
 
-## Setup
+## Run with venv
 
 Requires Python 3.8+.
 
 ```powershell
 python -m venv venv
-venv\Scripts\activate
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # macOS / Linux
 pip install -r requirements.txt
 ```
 
@@ -148,6 +149,58 @@ Django's standard SMTP settings.
 ```powershell
 python manage.py test news
 ```
+
+## Run with Docker
+
+Requires [Docker](https://docs.docker.com/get-docker/). The image uses
+SQLite, so no database server is needed.
+
+```bash
+docker build -t news-app .
+docker run -p 8000:8000 news-app
+```
+
+Open <http://127.0.0.1:8000/>. Migrations run automatically when the
+container starts. To add demo data or an admin account, run these in a
+second terminal while the container is running:
+
+```bash
+docker ps                                    # find the container ID
+docker exec -it <container-id> python manage.py seed_demo
+docker exec -it <container-id> python manage.py createsuperuser
+```
+
+Pass secrets and settings with `-e`, for example:
+
+```bash
+docker run -p 8000:8000 -e DJANGO_SECRET_KEY=<your-key> -e DJANGO_DEBUG=0 news-app
+```
+
+## Documentation
+
+Sphinx documentation lives in `docs/`. Open `docs/build/html/index.html`
+in a browser to read it. To rebuild it after changing docstrings:
+
+```bash
+pip install -r docs/requirements.txt
+python -m sphinx -b html docs/source docs/build/html
+```
+
+## Secrets
+
+No passwords or keys are committed to this repository. Before deploying,
+supply your own values through environment variables (see the table
+below):
+
+* **`DJANGO_SECRET_KEY`**: generate one with
+  `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`.
+* **`DB_PASSWORD`**: the password you chose when creating the MariaDB user
+  (not needed when `USE_SQLITE=1` or when using Docker).
+* **`APPROVED_ARTICLE_API_KEY`**: any long random string; it only needs to
+  be the same value on the server that sends and receives approvals.
+
+You can keep these in a local `.env` file; it is listed in `.gitignore` so
+it is never committed.
 
 ## Environment variables
 
